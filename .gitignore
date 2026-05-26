@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+venv/
+env/
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# Google OAuth Secrets (DO NOT COMMIT)
+token.json
+credentials.json
+
+# IDEs
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+# Core Frameworks
+fastapi[all]>=0.100.0
+uvicorn>=0.22.0
+gunicorn>=21.2.0
+
+# Database & Cache
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+redis>=5.0.0
+celery>=5.3.0
+
+# Google API & Auth
+google-auth>=2.22.0
+google-auth-oauthlib>=1.0.0
+google-auth-httplib2>=0.1.0
+google-api-python-client>=2.95.0
+
+# AI & Threat Intel
+openai>=1.0.0
+python-dotenv>=1.0.0
+python-Levenshtein>=0.21.0
+httpx>=0.24.0
+
+# Security & Utilities
+pydantic-settings>=2.0.0
+python-multipart>=0.0.6
+websockets>=11.0.0
+cryptography>=41.0.0
