@@ -2,12 +2,13 @@ import os
 import json
 import asyncio
 import logging
+import datetime
 from typing import List, Optional
 from fastapi import FastAPI, Depends, WebSocket, WebSocketDisconnect, Request, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from app.database.models import ProcessedEmail, SenderTrust, SessionLocal
-from app.workers.tasks import process_new_emails 
+from app.database.models import ProcessedEmail, SenderTrust, AgentRun, SessionLocal
+from app.workers.tasks import process_new_emails
 
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -25,7 +26,6 @@ REQUIRED_ENV_VARS = ["OPENAI_API_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET
 missing_vars = [var for var in REQUIRED_ENV_VARS if not os.getenv(var)]
 if missing_vars:
     logger.critical(f"CRITICAL: Missing required environment variables: {', '.join(missing_vars)}")
-    # In a production environment, we might want to raise an exception here.
 
 app = FastAPI(title="GMAIL-SEC // NEURAL-GATEWAY")
 
@@ -58,41 +58,84 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+# Separate manager for agent heartbeat channel
+heartbeat_manager = ConnectionManager()
+
+
 @app.websocket("/ws/forensics")
 async def websocket_endpoint(websocket: WebSocket):
+    """Real-time forensic event stream for the dashboard event log."""
     await manager.connect(websocket)
     try:
         while True:
-            await websocket.receive_text() # Keep alive
+            await websocket.receive_text()
     except WebSocketDisconnect:
         manager.disconnect(websocket)
     except Exception as e:
         logger.error(f"WEBSOCKET_ERROR: {e}")
         manager.disconnect(websocket)
 
-# Redis Pub/Sub Listener for WebSockets
-async def redis_listener():
-    import redis.asyncio as redis
+
+@app.websocket("/ws/agent")
+async def agent_ws_endpoint(websocket: WebSocket):
+    """Agent heartbeat stream — broadcasts cycle start/done and 60-s pings."""
+    await heartbeat_manager.connect(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        heartbeat_manager.disconnect(websocket)
+    except Exception as e:
+        logger.error(f"AGENT_WS_ERROR: {e}")
+        heartbeat_manager.disconnect(websocket)
+
+
+# Redis Pub/Sub bridge — forensic events
+async def _redis_forensic_listener():
+    import redis.asyncio as aioredis
     from app.workers.tasks import REDIS_URL
     try:
-        r = redis.from_url(REDIS_URL)
+        r = aioredis.from_url(REDIS_URL)
         pubsub = r.pubsub()
         await pubsub.subscribe("forensic_events")
-        logger.info("REDIS_BRIDGE: Connected and listening for forensic events")
+        logger.info("REDIS_BRIDGE[forensics]: listening")
         while True:
             try:
-                message = await pubsub.get_message(ignore_subscribe_messages=True)
-                if message:
-                    await manager.broadcast(message['data'].decode('utf-8'))
+                msg = await pubsub.get_message(ignore_subscribe_messages=True)
+                if msg:
+                    await manager.broadcast(msg["data"].decode("utf-8"))
             except Exception as e:
-                logger.error(f"REDIS_BRIDGE_LOOP_ERROR: {e}")
+                logger.error(f"REDIS_FORENSIC_ERROR: {e}")
             await asyncio.sleep(0.1)
     except Exception as e:
-        logger.critical(f"REDIS_BRIDGE_CRITICAL_FAILURE: {e}")
+        logger.critical(f"REDIS_FORENSIC_CRITICAL: {e}")
+
+
+# Redis Pub/Sub bridge — agent heartbeat
+async def _redis_heartbeat_listener():
+    import redis.asyncio as aioredis
+    from app.workers.tasks import REDIS_URL
+    try:
+        r = aioredis.from_url(REDIS_URL)
+        pubsub = r.pubsub()
+        await pubsub.subscribe("agent_heartbeat")
+        logger.info("REDIS_BRIDGE[heartbeat]: listening")
+        while True:
+            try:
+                msg = await pubsub.get_message(ignore_subscribe_messages=True)
+                if msg:
+                    await heartbeat_manager.broadcast(msg["data"].decode("utf-8"))
+            except Exception as e:
+                logger.error(f"REDIS_HEARTBEAT_ERROR: {e}")
+            await asyncio.sleep(0.1)
+    except Exception as e:
+        logger.critical(f"REDIS_HEARTBEAT_CRITICAL: {e}")
+
 
 @app.on_event("startup")
 async def startup_event():
-    asyncio.create_task(redis_listener())
+    asyncio.create_task(_redis_forensic_listener())
+    asyncio.create_task(_redis_heartbeat_listener())
 
 # Real-Time Ingestion Webhook
 @app.post("/api/gmail/webhook")
@@ -137,19 +180,104 @@ async def root():
 
 @app.post("/sync")
 async def trigger_sync():
-    """Manually trigger the Gmail sync task. 
-    Synchronous execution for easy local testing without Redis.
+    """
+    Manually trigger a full agent cycle (processes ALL unread emails).
+    Runs synchronously so it works without Celery/Redis for local testing.
     """
     try:
-        print("DEBUG: Sync endpoint triggered.")
-        process_new_emails() 
-        print("DEBUG: Sync process finished without crash.")
-        return {"message": "Sync completed successfully"}
+        logger.info("MANUAL SYNC: triggered via API")
+        from app.agent.loop import run_agent_cycle
+        result = run_agent_cycle(max_emails=50)
+        return {"message": "Agent cycle completed", "result": result}
     except Exception as e:
         import traceback
         error_detail = traceback.format_exc()
-        print(f"CRITICAL ERROR IN SYNC: {error_detail}")
-        return {"message": f"Sync failed: {str(e)}", "detail": error_detail}, 500
+        logger.error(f"SYNC ERROR: {error_detail}")
+        return {"message": f"Sync failed: {str(e)}", "detail": error_detail}
+
+
+# ------------------------------------------------------------------
+# Agent observability endpoints
+# ------------------------------------------------------------------
+
+@app.get("/api/agent/status")
+async def get_agent_status(db: Session = Depends(get_db)):
+    """
+    Returns the live status of the autonomous agent.
+    Used by the dashboard to render the Agent Status panel.
+    """
+    last_run = db.query(AgentRun).order_by(AgentRun.id.desc()).first()
+    total_runs = db.query(AgentRun).count()
+    total_emails = db.query(ProcessedEmail).count()
+    total_threats = db.query(ProcessedEmail).filter(
+        ProcessedEmail.classification == "THREAT"
+    ).count()
+
+    if last_run:
+        # Determine if the agent is "stale" (no run in > 10 min)
+        finished = last_run.finished_at or last_run.started_at
+        if finished.tzinfo is None:
+            finished = finished.replace(tzinfo=datetime.timezone.utc)
+        age_seconds = (
+            datetime.datetime.now(datetime.timezone.utc) - finished
+        ).total_seconds()
+        is_stale = age_seconds > 600  # > 10 minutes
+        computed_status = (
+            "RUNNING" if last_run.status == "RUNNING"
+            else ("STALE" if is_stale else last_run.status)
+        )
+    else:
+        age_seconds = None
+        is_stale = False
+        computed_status = "NOT_STARTED"
+
+    return {
+        "agent_status": computed_status,
+        "last_run": {
+            "id": last_run.id if last_run else None,
+            "started_at": str(last_run.started_at) if last_run else None,
+            "finished_at": str(last_run.finished_at) if last_run else None,
+            "emails_processed": last_run.emails_processed if last_run else 0,
+            "threats_blocked": last_run.threats_blocked if last_run else 0,
+            "errors": last_run.errors if last_run else 0,
+            "status": last_run.status if last_run else None,
+            "age_seconds": int(age_seconds) if age_seconds is not None else None,
+        },
+        "lifetime_stats": {
+            "total_runs": total_runs,
+            "total_emails_processed": total_emails,
+            "total_threats_blocked": total_threats,
+        },
+        "next_run_in_seconds": max(0, 300 - int(age_seconds)) if age_seconds is not None else 300,
+    }
+
+
+@app.get("/api/agent/logs")
+async def get_agent_logs(limit: int = 20, db: Session = Depends(get_db)):
+    """Returns the most recent agent run records for the dashboard run history panel."""
+    runs = (
+        db.query(AgentRun)
+        .order_by(AgentRun.id.desc())
+        .limit(limit)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "started_at": str(r.started_at),
+            "finished_at": str(r.finished_at) if r.finished_at else None,
+            "duration_seconds": (
+                int((r.finished_at - r.started_at).total_seconds())
+                if r.finished_at else None
+            ),
+            "emails_processed": r.emails_processed,
+            "threats_blocked": r.threats_blocked,
+            "errors": r.errors,
+            "status": r.status,
+            "error_msg": r.error_msg,
+        }
+        for r in runs
+    ]
 
 @app.post("/clean-not-required")
 async def clean_not_required(db: Session = Depends(get_db)):

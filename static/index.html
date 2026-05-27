@@ -3,410 +3,397 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GMAIL-SEC // NEURAL-GATEWAY v1.0.4</title>
+    <title>GMAIL-SEC // NEURAL-GATEWAY v2.0</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-
         :root {
-            --bg: #05070a;
-            --panel: #0a0e14;
-            --border: #1a1f26;
-            --cyber-lime: #00ff41;
-            --cyber-blue: #00f0ff;
-            --cyber-red: #ff003c;
-            --cyber-yellow: #f0ff00;
-            --text: #e0e6ed;
-            --text-dim: #6b7280;
+            --bg: #05070a; --panel: #0a0e14; --border: #1a1f26;
+            --cyber-lime: #00ff41; --cyber-blue: #00f0ff;
+            --cyber-red: #ff003c; --cyber-yellow: #f0ff00;
+            --text: #e0e6ed; --text-dim: #6b7280;
         }
-
-        * { box-sizing: border-box; font-family: 'JetBrains Mono', monospace; transition: all 0.1s ease; }
-
+        * { box-sizing: border-box; font-family: 'JetBrains Mono', monospace; transition: all 0.15s ease; }
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 1rem;
-            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-color: var(--bg); color: var(--text);
+            margin: 0; padding: 0.75rem;
+            background-image: linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,0.25) 50%),
+                              linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06));
             background-size: 100% 2px, 3px 100%;
-            height: 100vh;
-            overflow: hidden;
+            height: 100vh; overflow: hidden;
         }
-
         .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid var(--border);
-            padding: 0.75rem 1.5rem;
-            margin-bottom: 1rem;
-            background: var(--panel);
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid var(--border); padding: 0.5rem 1.25rem;
+            margin-bottom: 0.6rem; background: var(--panel);
         }
+        .sys-status { color: var(--cyber-lime); font-size: 0.75rem; }
 
-        .sys-status { color: var(--cyber-lime); font-size: 0.8rem; }
-        .sys-status::before { content: "[ ONLINE ] "; font-weight: bold; }
+        /* ── Agent Status Strip ── */
+        #agent-status-bar {
+            display: flex; align-items: center; gap: 1.2rem;
+            padding: 0.4rem 1.25rem; border: 1px solid var(--border);
+            background: #080c11; margin-bottom: 0.6rem;
+            font-size: 0.68rem; flex-wrap: wrap;
+        }
+        .agent-pill { display: flex; align-items: center; gap: 0.4rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .dot-green  { background: var(--cyber-lime);   box-shadow: 0 0 6px var(--cyber-lime);   animation: pulse 1.5s infinite; }
+        .dot-yellow { background: var(--cyber-yellow); box-shadow: 0 0 6px var(--cyber-yellow); animation: pulse 1s infinite; }
+        .dot-red    { background: var(--cyber-red);    box-shadow: 0 0 6px var(--cyber-red);    animation: blink 1s step-end infinite; }
+        .dot-grey   { background: #444; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:0} }
+        .agent-stat { color: var(--text-dim); }
+        .agent-stat span { color: var(--text); }
+        .sep { color: #2a3040; }
 
+        /* ── Dashboard Grid ── */
         .dashboard-grid {
-            display: grid;
-            grid-template-columns: 280px 1fr 320px;
-            gap: 1rem;
-            height: calc(100vh - 100px);
+            display: grid; grid-template-columns: 255px 1fr 295px;
+            gap: 0.7rem; height: calc(100vh - 130px);
         }
-
-        .panel {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
+        .panel { background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
         .panel-header {
-            padding: 0.5rem 1rem;
-            background: var(--border);
-            font-size: 0.7rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            display: flex;
-            justify-content: space-between;
+            padding: 0.38rem 0.9rem; background: var(--border);
+            font-size: 0.62rem; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 2px; display: flex; justify-content: space-between; flex-shrink: 0;
         }
+        .stat-box { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .stat-label { font-size: 0.57rem; color: var(--text-dim); margin-bottom: 0.18rem; }
+        .stat-value { font-size: 1.25rem; font-weight: bold; color: var(--cyber-blue); }
 
-        .stat-box { padding: 1rem; border-bottom: 1px solid var(--border); }
-        .stat-label { font-size: 0.6rem; color: var(--text-dim); margin-bottom: 0.25rem; }
-        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--cyber-blue); }
+        /* Run History */
+        #run-history { flex: 1; overflow-y: auto; padding: 0.4rem 0.7rem; font-size: 0.6rem; }
+        .run-row { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
+        .run-row:last-child { border-bottom: none; }
+        .run-badge { padding: 1px 5px; font-size: 0.57rem; border: 1px solid transparent; }
+        .run-ok  { color: var(--cyber-lime);   border-color: var(--cyber-lime); }
+        .run-err { color: var(--cyber-red);    border-color: var(--cyber-red); }
+        .run-run { color: var(--cyber-yellow); border-color: var(--cyber-yellow); }
 
-        /* Event Log Table */
-        .log-container { flex: 1; overflow-y: auto; padding: 0; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
-        th { text-align: left; padding: 0.75rem 1rem; color: var(--text-dim); border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); z-index: 10; }
-        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); cursor: pointer; }
-        tr:hover td { background: rgba(0, 240, 255, 0.05); }
+        /* Event Log */
+        .log-container { flex: 1; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.67rem; }
+        th { text-align: left; padding: 0.55rem 0.85rem; color: var(--text-dim); border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); z-index: 10; font-size: 0.58rem; }
+        td { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); cursor: pointer; }
+        tr:hover td { background: rgba(0,240,255,0.05); }
+        .risk-tag { padding: 2px 5px; font-weight: bold; border: 1px solid transparent; font-size: 0.58rem; }
+        .risk-high { color: var(--cyber-red);    border-color: var(--cyber-red);    background: rgba(255,0,60,0.1); }
+        .risk-med  { color: var(--cyber-yellow); border-color: var(--cyber-yellow); background: rgba(240,255,0,0.1); }
+        .risk-low  { color: var(--cyber-lime);   border-color: var(--cyber-lime);   background: rgba(0,255,65,0.1); }
 
-        .risk-tag {
-            padding: 2px 6px;
-            font-weight: bold;
-            border: 1px solid transparent;
-            font-size: 0.65rem;
-        }
-        .risk-high { color: var(--cyber-red); border-color: var(--cyber-red); background: rgba(255, 0, 60, 0.1); }
-        .risk-med { color: var(--cyber-yellow); border-color: var(--cyber-yellow); background: rgba(240, 255, 0, 0.1); }
-        .risk-low { color: var(--cyber-lime); border-color: var(--cyber-lime); background: rgba(0, 255, 65, 0.1); }
+        .chart-box { padding: 0.7rem; flex: 1; min-height: 110px; }
+        #trust-list { padding: 0.7rem; font-size: 0.61rem; flex: 1; overflow-y: auto; }
 
-        /* Forensic Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.9);
-            z-index: 1000;
-            padding: 4rem;
-        }
-        .modal-content {
-            background: var(--panel);
-            border: 2px solid var(--cyber-blue);
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        .terminal-header { background: var(--cyber-blue); color: var(--bg); padding: 0.5rem 1rem; font-weight: bold; display: flex; justify-content: space-between; }
-        .terminal-body { flex: 1; padding: 2rem; overflow-y: auto; color: var(--cyber-lime); }
-        .term-line { margin-bottom: 0.5rem; line-height: 1.4; }
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; padding: 3rem; }
+        .modal-content { background: var(--panel); border: 2px solid var(--cyber-blue); height: 100%; display: flex; flex-direction: column; max-width: 840px; margin: 0 auto; }
+        .terminal-header { background: var(--cyber-blue); color: var(--bg); padding: 0.4rem 1rem; font-weight: bold; display: flex; justify-content: space-between; }
+        .terminal-body { flex: 1; padding: 1.4rem; overflow-y: auto; color: var(--cyber-lime); }
+        .term-line { margin-bottom: 0.4rem; line-height: 1.4; }
         .term-label { color: var(--text-dim); }
-
-        .btn {
-            background: transparent;
-            border: 1px solid var(--cyber-blue);
-            color: var(--cyber-blue);
-            padding: 0.5rem 1rem;
-            cursor: pointer;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-        }
+        .btn { background: transparent; border: 1px solid var(--cyber-blue); color: var(--cyber-blue); padding: 0.38rem 0.85rem; cursor: pointer; font-size: 0.63rem; text-transform: uppercase; }
         .btn:hover { background: var(--cyber-blue); color: var(--bg); }
         .btn-red { border-color: var(--cyber-red); color: var(--cyber-red); }
         .btn-red:hover { background: var(--cyber-red); color: var(--bg); }
-
-        .chart-box { padding: 1rem; flex: 1; min-height: 150px; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); }
     </style>
 </head>
 <body>
-    <div class="header-bar">
-        <div style="font-size: 1.2rem; font-weight: bold;">GMAIL-SEC // NEURAL-GATEWAY <span style="color: var(--text-dim); font-weight: normal;">v1.0.4</span></div>
-        <div class="sys-status" id="sys-time">SYS_TIME: --:--:--</div>
-        <div style="display: flex; gap: 0.5rem;">
-            <div id="sync-status" style="font-size: 0.7rem; color: var(--cyber-lime); align-self: center; margin-right: 1rem;">● NEURAL_LINK_ACTIVE</div>
-            <button class="btn" onclick="triggerSync()">[ EXEC_SYNC ]</button>
+
+<div class="header-bar">
+    <div style="font-size:1.1rem;font-weight:bold;">GMAIL-SEC // NEURAL-GATEWAY <span style="color:var(--text-dim);font-weight:normal;">v2.0</span></div>
+    <div class="sys-status" id="sys-time">SYS_TIME: --:--:--</div>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+        <div id="ws-status" style="font-size:0.65rem;color:var(--cyber-red);">● WS_OFFLINE</div>
+        <button class="btn" onclick="triggerSync()">[ EXEC_SYNC ]</button>
+    </div>
+</div>
+
+<!-- AGENT STATUS BAR -->
+<div id="agent-status-bar">
+    <div class="agent-pill">
+        <div class="dot dot-grey" id="agent-dot"></div>
+        <span id="agent-status-text" style="color:var(--text-dim);">AGENT: LOADING…</span>
+    </div>
+    <span class="sep">│</span>
+    <div class="agent-stat">LAST_RUN: <span id="agent-last-run">–</span></div>
+    <span class="sep">│</span>
+    <div class="agent-stat">CYCLE_EMAILS: <span id="agent-cycle-emails">–</span></div>
+    <span class="sep">│</span>
+    <div class="agent-stat">CYCLE_THREATS: <span id="agent-cycle-threats">–</span></div>
+    <span class="sep">│</span>
+    <div class="agent-stat">NEXT_CYCLE: <span id="agent-next-run" style="color:var(--cyber-yellow);">–</span></div>
+    <span class="sep">│</span>
+    <div class="agent-stat">TOTAL_RUNS: <span id="agent-total-runs">–</span></div>
+    <span class="sep">│</span>
+    <div class="agent-stat">LIFETIME_THREATS: <span id="agent-total-threats" style="color:var(--cyber-red);">–</span></div>
+</div>
+
+<div class="dashboard-grid">
+
+    <!-- LEFT: stats + chart + run history -->
+    <div class="panel">
+        <div class="panel-header"><span>METRICS_FEED</span><span style="color:var(--cyber-lime);">LIVE</span></div>
+        <div class="stat-box">
+            <div class="stat-label">TOTAL_PACKETS_SCANNED</div>
+            <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">NEURAL_THREAT_BLOCKS</div>
+            <div class="stat-value" id="stat-threats" style="color:var(--cyber-red);">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">TRUSTED_SENDERS</div>
+            <div class="stat-value" id="stat-trust" style="color:var(--cyber-lime);">0</div>
+        </div>
+        <div class="panel-header"><span>THREAT_DISTRIBUTION</span></div>
+        <div class="chart-box" style="max-height:145px;"><canvas id="distChart"></canvas></div>
+        <div class="panel-header"><span>AGENT_RUN_HISTORY</span></div>
+        <div id="run-history"><div style="color:var(--text-dim);padding:0.5rem;font-size:0.6rem;">Loading…</div></div>
+    </div>
+
+    <!-- CENTRE: event log -->
+    <div class="panel">
+        <div class="panel-header"><span>NEURAL_EVENT_LOG</span><span>FILTER: ALL_TRAFFIC</span></div>
+        <div class="log-container">
+            <table>
+                <thead><tr>
+                    <th>TIMESTAMP</th><th>SOURCE_NODE</th><th>SUBJECT_DATA</th><th>RISK</th><th>DECISION</th>
+                </tr></thead>
+                <tbody id="event-log-body"></tbody>
+            </table>
         </div>
     </div>
 
-    <div class="dashboard-grid">
-        <!-- Sidebar: Global Stats -->
-        <div class="panel">
-            <div class="panel-header"><span>METRICS_FEED</span><span>LIVE</span></div>
-            <div class="stat-box">
-                <div class="stat-label">TOTAL_PACKETS_SCANNED</div>
-                <div class="stat-value" id="stat-total">0</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">NEURAL_THREAT_BLOCKS</div>
-                <div class="stat-value" id="stat-threats" style="color: var(--cyber-red);">0</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">SAFE_TRUST_INDEX</div>
-                <div class="stat-value" id="stat-trust" style="color: var(--cyber-lime);">0</div>
-            </div>
-            <div class="panel-header"><span>THREAT_DISTRIBUTION</span></div>
-            <div class="chart-box">
-                <canvas id="distChart"></canvas>
-            </div>
-        </div>
+    <!-- RIGHT: trend + trust -->
+    <div class="panel">
+        <div class="panel-header"><span>THREAT_TREND_VECTOR</span></div>
+        <div class="chart-box" style="max-height:195px;"><canvas id="trendChart"></canvas></div>
+        <div class="panel-header"><span>BEHAVIORAL_TRUST_GRAPH</span></div>
+        <div id="trust-list"><div style="color:var(--text-dim);font-size:0.6rem;">Loading…</div></div>
+    </div>
+</div>
 
-        <!-- Center: Event Log -->
-        <div class="panel">
-            <div class="panel-header"><span>NEURAL_EVENT_LOG</span><span>FILTER: ALL_TRAFFIC</span></div>
-            <div class="log-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>TIMESTAMP</th>
-                            <th>SOURCE_NODE</th>
-                            <th>SUBJECT_DATA</th>
-                            <th>RISK_LVL</th>
-                            <th>DECISION</th>
-                        </tr>
-                    </thead>
-                    <tbody id="event-log-body">
-                        <!-- Entries injected here -->
-                    </tbody>
-                </table>
-            </div>
+<!-- FORENSIC MODAL -->
+<div id="forensic-modal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="terminal-header">
+            <span>FORENSIC_ANALYSIS_REPORT</span>
+            <span style="cursor:pointer;" onclick="closeModal()">[X]</span>
         </div>
-
-        <!-- Right: Trust & Trends -->
-        <div class="panel">
-            <div class="panel-header"><span>THREAT_TREND_VECTOR</span></div>
-            <div class="chart-box" style="max-height: 250px;">
-                <canvas id="trendChart"></canvas>
-            </div>
-            <div class="panel-header"><span>BEHAVIORAL_TRUST_GRAPH</span></div>
-            <div id="trust-list" style="padding: 1rem; font-size: 0.65rem; flex: 1; overflow-y: auto;">
-                <!-- Trust data injected here -->
+        <div class="terminal-body">
+            <div class="term-line"><span class="term-label">MSG_ID: </span><span id="m-id"></span></div>
+            <div class="term-line"><span class="term-label">SENDER: </span><span id="m-sender"></span></div>
+            <div class="term-line"><span class="term-label">SUBJECT: </span><span id="m-subject"></span></div>
+            <hr style="border:0;border-top:1px solid #1a1f26;margin:1rem 0;">
+            <div class="term-line" style="color:var(--cyber-blue);">[ AI_NEURAL_ASSESSMENT ]</div>
+            <div id="m-summary" style="margin-bottom:1rem;white-space:pre-wrap;"></div>
+            <div class="term-line" style="color:var(--cyber-blue);">[ RISK_VECTOR_MAP ]</div>
+            <div id="m-factors" style="margin-bottom:1rem;"></div>
+            <hr style="border:0;border-top:1px solid #1a1f26;margin:1rem 0;">
+            <div style="display:flex;gap:1rem;">
+                <button class="btn" onclick="restoreEmail()">[ AUTHORIZE_TRAFFIC ]</button>
+                <button class="btn btn-red" onclick="reportEmail()">[ TERMINATE_SOURCE ]</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Forensic Modal -->
-    <div id="forensic-modal" class="modal" onclick="closeModal()">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div class="terminal-header">
-                <span>FORENSIC_ANALYSIS_REPORT</span>
-                <span style="cursor: pointer;" onclick="closeModal()">[X]</span>
-            </div>
-            <div class="terminal-body">
-                <div class="term-line"><span class="term-label">MSG_ID:</span> <span id="m-id"></span></div>
-                <div class="term-line"><span class="term-label">SENDER:</span> <span id="m-sender"></span></div>
-                <div class="term-line"><span class="term-label">SUBJECT:</span> <span id="m-subject"></span></div>
-                <hr style="border: 0; border-top: 1px solid #1a1f26; margin: 1.5rem 0;">
-                <div class="term-line" style="color: var(--cyber-blue);">[ AI_NEURAL_ASSESSMENT ]</div>
-                <div id="m-summary" style="margin-bottom: 1.5rem; white-space: pre-wrap;"></div>
-                <div class="term-line" style="color: var(--cyber-blue);">[ RISK_VECTOR_MAP ]</div>
-                <div id="m-factors" style="margin-bottom: 1.5rem;"></div>
-                <hr style="border: 0; border-top: 1px solid #1a1f26; margin: 1.5rem 0;">
-                <div style="display: flex; gap: 1rem;">
-                    <button class="btn" id="btn-restore" onclick="restoreEmail()">[ AUTHORIZE_TRAFFIC ]</button>
-                    <button class="btn btn-red" id="btn-report" onclick="reportEmail()">[ TERMINATE_SOURCE ]</button>
+<script>
+let currentEmails = [], activeId = null, chartInstances = {}, nextRunCountdown = 300;
+
+/* Clock */
+function updateTime() {
+    const n = new Date(), p = v => String(v).padStart(2,'0');
+    document.getElementById('sys-time').innerText = `SYS_TIME: ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+}
+setInterval(updateTime, 1000);
+
+/* Countdown ticker */
+setInterval(() => {
+    if (nextRunCountdown > 0) nextRunCountdown--;
+    const m = Math.floor(nextRunCountdown/60), s = nextRunCountdown%60;
+    document.getElementById('agent-next-run').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}, 1000);
+
+/* ── Agent pill renderer ── */
+function applyAgentState(status, cycleEmails, cycleThreats, lastRunAt) {
+    const dot = document.getElementById('agent-dot');
+    const txt = document.getElementById('agent-status-text');
+    const st  = (status||'IDLE').toUpperCase();
+
+    dot.className = 'dot';
+    if      (st === 'RUNNING')   { dot.classList.add('dot-yellow'); txt.style.color = 'var(--cyber-yellow)'; }
+    else if (st === 'COMPLETED' || st === 'IDLE') { dot.classList.add('dot-green'); txt.style.color = 'var(--cyber-lime)'; }
+    else if (st === 'ERROR' || st === 'STALE')    { dot.classList.add('dot-red');   txt.style.color = 'var(--cyber-red)'; }
+    else                          { dot.classList.add('dot-grey'); txt.style.color = 'var(--text-dim)'; }
+
+    txt.innerText = `AGENT: ${st}`;
+    if (cycleEmails !== undefined) document.getElementById('agent-cycle-emails').innerText  = cycleEmails;
+    if (cycleThreats !== undefined) document.getElementById('agent-cycle-threats').innerText = cycleThreats;
+    if (lastRunAt) {
+        const t = new Date(lastRunAt);
+        document.getElementById('agent-last-run').innerText = isNaN(t) ? lastRunAt : t.toLocaleTimeString();
+    }
+}
+
+/* ── Agent Status API ── */
+async function refreshAgentStatus() {
+    try {
+        const s = await fetch('/api/agent/status').then(r => r.json());
+        applyAgentState(s.agent_status, s.last_run.emails_processed, s.last_run.threats_blocked, s.last_run.started_at);
+        nextRunCountdown = s.next_run_in_seconds || 300;
+        document.getElementById('agent-total-runs').innerText    = s.lifetime_stats.total_runs;
+        document.getElementById('agent-total-threats').innerText = s.lifetime_stats.total_threats_blocked;
+    } catch(e) {
+        document.getElementById('agent-status-text').innerText = 'AGENT: UNREACHABLE';
+        document.getElementById('agent-dot').className = 'dot dot-red';
+    }
+}
+
+/* ── Agent Run Logs ── */
+async function refreshAgentLogs() {
+    try {
+        const runs = await fetch('/api/agent/logs?limit=8').then(r => r.json());
+        const el = document.getElementById('run-history');
+        if (!runs.length) { el.innerHTML = '<div style="color:var(--text-dim);padding:0.5rem;">No runs yet.</div>'; return; }
+        el.innerHTML = runs.map(r => {
+            const cls  = r.status==='COMPLETED'?'run-ok': r.status==='ERROR'?'run-err':'run-run';
+            const time = r.started_at ? new Date(r.started_at).toLocaleTimeString() : '–';
+            const dur  = r.duration_seconds !== null ? `${r.duration_seconds}s` : '…';
+            return `<div class="run-row">
+                <div>
+                    <div style="color:var(--text)">${time}</div>
+                    <div style="color:var(--text-dim)">${r.emails_processed} emails · ${r.threats_blocked} threats · ${dur}</div>
+                    ${r.error_msg?`<div style="color:var(--cyber-red);font-size:0.55rem;">${r.error_msg.substring(0,60)}</div>`:''}
                 </div>
+                <span class="run-badge ${cls}">${r.status}</span>
+            </div>`;
+        }).join('');
+    } catch(e) { console.warn('logs err', e); }
+}
+
+/* ── WebSocket: forensics ── */
+function connectForensicWS() {
+    const ws = new WebSocket(`ws://${location.host}/ws/forensics`);
+    ws.onopen  = () => { document.getElementById('ws-status').innerText = '● WS_LIVE'; document.getElementById('ws-status').style.color = 'var(--cyber-lime)'; };
+    ws.onmessage = () => refreshData();
+    ws.onclose = () => { document.getElementById('ws-status').innerText = '● WS_OFFLINE'; document.getElementById('ws-status').style.color = 'var(--cyber-red)'; setTimeout(connectForensicWS, 5000); };
+}
+
+/* ── WebSocket: agent heartbeat ── */
+function connectAgentWS() {
+    const ws = new WebSocket(`ws://${location.host}/ws/agent`);
+    ws.onmessage = evt => {
+        try {
+            const d = JSON.parse(evt.data);
+            applyAgentState(d.status || d.agent_status, d.emails_processed, d.threats_blocked, d.last_run_at || d.started_at);
+            if (d.event === 'cycle_done' || d.event === 'cycle_error') refreshAgentLogs();
+        } catch(e) {}
+    };
+    ws.onclose = () => setTimeout(connectAgentWS, 5000);
+}
+
+/* ── Main data refresh ── */
+async function refreshData() {
+    try {
+        const [emails, analytics, trust] = await Promise.all([
+            fetch('/emails').then(r=>r.json()),
+            fetch('/api/analytics/summary').then(r=>r.json()),
+            fetch('/trust-graph').then(r=>r.json()),
+        ]);
+        currentEmails = emails;
+        renderLog(emails); renderStats(emails, trust); renderCharts(analytics); renderTrust(trust);
+    } catch(e) { console.error('DATA_FETCH_ERROR:', e); }
+}
+
+function renderLog(emails) {
+    document.getElementById('event-log-body').innerHTML = emails.map((e,i) => `
+        <tr onclick="openForensics(${i})">
+            <td style="color:var(--text-dim)">${new Date(e.processed_at).toLocaleTimeString()}</td>
+            <td style="color:var(--cyber-blue)">${e.sender.substring(0,26)}…</td>
+            <td>${e.subject.substring(0,36)}…</td>
+            <td><span class="risk-tag ${getRiskClass(e.risk_score)}">${Math.round(e.risk_score)}</span></td>
+            <td style="color:${e.classification==='THREAT'?'var(--cyber-red)':e.classification==='REVIEW'?'var(--cyber-yellow)':'var(--text)'}">${e.classification}</td>
+        </tr>`).join('');
+}
+
+function getRiskClass(s) { return s>70?'risk-high':s>30?'risk-med':'risk-low'; }
+
+function renderStats(emails, trust) {
+    document.getElementById('stat-total').innerText   = emails.length;
+    document.getElementById('stat-threats').innerText = emails.filter(e=>e.classification==='THREAT').length;
+    document.getElementById('stat-trust').innerText   = trust.filter(t=>t.is_trusted).length;
+}
+
+function renderCharts(data) {
+    const tCtx = document.getElementById('trendChart').getContext('2d');
+    if (chartInstances.trend) chartInstances.trend.destroy();
+    chartInstances.trend = new Chart(tCtx, {
+        type:'line',
+        data:{ labels:data.trend.map(t=>t.date), datasets:[{data:data.trend.map(t=>t.count),borderColor:'#00f0ff',borderWidth:2,pointRadius:2,pointBackgroundColor:'#00f0ff',fill:true,backgroundColor:'rgba(0,240,255,0.05)',tension:0.4}]},
+        options:{responsive:true,maintainAspectRatio:false,scales:{x:{display:false},y:{grid:{color:'#1a1f26'},ticks:{color:'#6b7280',font:{size:8}}}},plugins:{legend:{display:false}}}
+    });
+    const dCtx = document.getElementById('distChart').getContext('2d');
+    if (chartInstances.dist) chartInstances.dist.destroy();
+    chartInstances.dist = new Chart(dCtx, {
+        type:'doughnut',
+        data:{labels:Object.keys(data.classifications),datasets:[{data:Object.values(data.classifications),backgroundColor:['#ff003c','#00f0ff','#f0ff00','#00ff41'],borderWidth:0}]},
+        options:{cutout:'78%',plugins:{legend:{display:false}},maintainAspectRatio:false}
+    });
+}
+
+function renderTrust(trust) {
+    document.getElementById('trust-list').innerHTML = trust.slice(0,10).map(t=>`
+        <div style="margin-bottom:0.55rem;border-left:2px solid ${t.is_trusted?'#00ff41':'#1a1f26'};padding-left:0.5rem;">
+            <div style="color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.email}</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.57rem;">
+                <span>VECTORS: ${t.sent_count}</span>
+                <span style="color:${t.is_trusted?'#00ff41':'#f0ff00'}">${t.is_trusted?'TRUSTED':'NEUTRAL'}</span>
             </div>
-        </div>
-    </div>
+        </div>`).join('');
+}
 
-    <script>
-        let currentEmails = [];
-        let activeId = null;
-        let chartInstances = {};
+/* ── Forensic Modal ── */
+function openForensics(idx) {
+    const e = currentEmails[idx];
+    activeId = e.message_id;
+    document.getElementById('m-id').innerText      = e.message_id;
+    document.getElementById('m-sender').innerText  = e.sender;
+    document.getElementById('m-subject').innerText = e.subject;
+    document.getElementById('m-summary').innerText = e.summary || 'NO_DATA_AVAILABLE';
+    document.getElementById('m-factors').innerHTML = (e.risk_reasons||'NONE_DETECTED').split(',').map(f=>`<span class="risk-tag risk-med" style="display:inline-block;margin:2px;">${f.trim()}</span>`).join('');
+    document.getElementById('forensic-modal').style.display = 'block';
+}
+function closeModal() { document.getElementById('forensic-modal').style.display='none'; }
+async function restoreEmail() { await fetch(`/emails/${activeId}/restore`,{method:'POST'}); closeModal(); refreshData(); }
+async function reportEmail()  { await fetch(`/emails/${activeId}/report`,{method:'POST'});  closeModal(); refreshData(); }
 
-        // WebSocket Integration
-        function connectWebSocket() {
-            const socket = new WebSocket(`ws://${window.location.host}/ws/forensics`);
-            
-            socket.onopen = () => {
-                console.log("NEURAL_LINK: Established");
-                document.getElementById('sync-status').innerText = "● NEURAL_LINK_ACTIVE";
-                document.getElementById('sync-status').style.color = "var(--cyber-lime)";
-            };
+/* ── Manual Sync ── */
+async function triggerSync() {
+    const btn = document.querySelector('button[onclick="triggerSync()"]');
+    btn.innerText='[ SYNCING… ]'; btn.disabled=true;
+    applyAgentState('RUNNING', undefined, undefined, undefined);
+    try {
+        const res = await fetch('/sync',{method:'POST'}).then(r=>r.json());
+        console.log('SYNC RESULT:', res);
+    } catch(e) { console.error('SYNC_ERROR:', e); }
+    await Promise.all([refreshData(), refreshAgentStatus(), refreshAgentLogs()]);
+    btn.innerText='[ EXEC_SYNC ]'; btn.disabled=false;
+}
 
-            socket.onmessage = (event) => {
-                const forensicData = JSON.parse(event.data);
-                console.log("EVENT_INGESTED:", forensicData);
-                
-                // Refresh all data to keep synced
-                refreshData();
-            };
+/* ── Polling fallback ── */
+setInterval(refreshData,           30_000);
+setInterval(() => { refreshAgentStatus(); refreshAgentLogs(); }, 60_000);
 
-            socket.onclose = () => {
-                console.log("NEURAL_LINK: Severed. Reconnecting...");
-                document.getElementById('sync-status').innerText = "● LINK_OFFLINE_RECONNECTING";
-                document.getElementById('sync-status').style.color = "var(--cyber-red)";
-                setTimeout(connectWebSocket, 5000);
-            };
-        }
-
-        function updateTime() {
-            const now = new Date();
-            document.getElementById('sys-time').innerText = `SYS_TIME: ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-        }
-        setInterval(updateTime, 1000);
-
-        async function refreshData() {
-            try {
-                const [emails, analytics, trust] = await Promise.all([
-                    fetch('/emails').then(r => r.json()),
-                    fetch('/api/analytics/summary').then(r => r.json()),
-                    fetch('/trust-graph').then(r => r.json())
-                ]);
-
-                currentEmails = emails;
-                renderLog(emails);
-                renderStats(emails, analytics, trust);
-                renderCharts(analytics);
-                renderTrust(trust);
-            } catch (err) {
-                console.error("DATA_FETCH_ERROR:", err);
-            }
-        }
-
-        function renderLog(emails) {
-            const body = document.getElementById('event-log-body');
-            body.innerHTML = emails.map((e, idx) => `
-                <tr onclick="openForensics(${idx})">
-                    <td style="color: var(--text-dim)">${new Date(e.processed_at).toLocaleTimeString()}</td>
-                    <td style="color: var(--cyber-blue)">${e.sender.substring(0, 25)}...</td>
-                    <td>${e.subject.substring(0, 40)}...</td>
-                    <td><span class="risk-tag ${getRiskClass(e.risk_score)}">${Math.round(e.risk_score)}</span></td>
-                    <td style="color: ${e.classification === 'THREAT' ? 'var(--cyber-red)' : 'var(--text)'}">${e.classification}</td>
-                </tr>
-            `).join('');
-        }
-
-        function getRiskClass(score) {
-            if (score > 70) return 'risk-high';
-            if (score > 30) return 'risk-med';
-            return 'risk-low';
-        }
-
-        function renderStats(emails, analytics, trust) {
-            document.getElementById('stat-total').innerText = emails.length;
-            document.getElementById('stat-threats').innerText = emails.filter(e => e.classification === 'THREAT').length;
-            document.getElementById('stat-trust').innerText = trust.filter(t => t.is_trusted).length;
-        }
-
-        function renderCharts(data) {
-            // Trend
-            const trendCtx = document.getElementById('trendChart').getContext('2d');
-            if (chartInstances.trend) chartInstances.trend.destroy();
-            chartInstances.trend = new Chart(trendCtx, {
-                type: 'line',
-                data: {
-                    labels: data.trend.map(t => t.date),
-                    datasets: [{
-                        data: data.trend.map(t => t.count),
-                        borderColor: '#00f0ff',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        pointBackgroundColor: '#00f0ff',
-                        fill: true,
-                        backgroundColor: 'rgba(0, 240, 255, 0.05)',
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { 
-                        x: { display: false }, 
-                        y: { grid: { color: '#1a1f26' }, ticks: { color: '#6b7280', font: { size: 8 } } } 
-                    },
-                    plugins: { legend: { display: false } }
-                }
-            });
-
-            // Distribution
-            const distCtx = document.getElementById('distChart').getContext('2d');
-            if (chartInstances.dist) chartInstances.dist.destroy();
-            chartInstances.dist = new Chart(distCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(data.classifications),
-                    datasets: [{
-                        data: Object.values(data.classifications),
-                        backgroundColor: ['#ff003c', '#00f0ff', '#f0ff00', '#00ff41'],
-                        borderWidth: 0
-                    }]
-                },
-                options: { 
-                    cutout: '80%', 
-                    plugins: { legend: { display: false } },
-                    maintainAspectRatio: false
-                }
-            });
-        }
-
-        function renderTrust(trust) {
-            const list = document.getElementById('trust-list');
-            list.innerHTML = trust.slice(0, 10).map(t => `
-                <div style="margin-bottom: 0.75rem; border-left: 2px solid ${t.is_trusted ? '#00ff41' : '#1a1f26'}; padding-left: 0.5rem;">
-                    <div style="color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${t.email}</div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.6rem;">
-                        <span>VECTORS: ${t.sent_count}</span>
-                        <span style="color: ${t.is_trusted ? '#00ff41' : '#f0ff00'}">${t.is_trusted ? 'TRUSTED' : 'NEUTRAL'}</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function openForensics(idx) {
-            const e = currentEmails[idx];
-            activeId = e.message_id;
-            document.getElementById('m-id').innerText = e.message_id;
-            document.getElementById('m-sender').innerText = e.sender;
-            document.getElementById('m-subject').innerText = e.subject;
-            document.getElementById('m-summary').innerText = e.summary || "NO_DATA_AVAILABLE";
-            
-            document.getElementById('m-factors').innerHTML = (e.risk_reasons || 'NONE_DETECTED').split(',').map(f => `
-                <span class="risk-tag risk-med" style="display:inline-block; margin: 2px;">${f.trim()}</span>
-            `).join('');
-
-            document.getElementById('forensic-modal').style.display = 'block';
-        }
-
-        function closeModal() { document.getElementById('forensic-modal').style.display = 'none'; }
-
-        async function triggerSync() {
-            const btn = document.querySelector('button[onclick="triggerSync()"]');
-            btn.innerText = "[ SYNC_INITIALIZED ]";
-            await fetch('/sync', { method: 'POST' });
-            setTimeout(() => { btn.innerText = "[ EXEC_SYNC ]"; }, 3000);
-            refreshData();
-        }
-
-        async function restoreEmail() {
-            await fetch(`/emails/${activeId}/restore`, { method: 'POST' });
-            closeModal();
-            refreshData();
-        }
-
-        async function reportEmail() {
-            await fetch(`/emails/${activeId}/report`, { method: 'POST' });
-            closeModal();
-            refreshData();
-        }
-
-        // Initialize
-        refreshData();
-        connectWebSocket();
-    </script>
+/* ── Boot ── */
+refreshData();
+refreshAgentStatus();
+refreshAgentLogs();
+connectForensicWS();
+connectAgentWS();
+</script>
 </body>
 </html>
