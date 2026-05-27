@@ -69,6 +69,15 @@ class ProcessedEmail(Base):
     unsubscribe_link = Column(String, nullable=True)
     processed_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
+    # Review queue fields (populated for REVIEW-action emails)
+    reviewed = Column(Boolean, default=False, nullable=True)
+    review_decision = Column(String, nullable=True)   # APPROVED | REJECTED
+    reviewed_at = Column(DateTime, nullable=True)
+
+    # Enhanced metadata
+    domain_age_days = Column(Integer, nullable=True)
+    attachment_risk = Column(String, nullable=True)   # LOW | MEDIUM | HIGH | CRITICAL
+
 
 class ThreatIntelligence(Base):
     __tablename__ = "threat_intelligence"

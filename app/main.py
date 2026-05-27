@@ -279,6 +279,144 @@ async def get_agent_logs(limit: int = 20, db: Session = Depends(get_db)):
         for r in runs
     ]
 
+# ------------------------------------------------------------------
+# Review Queue endpoints
+# ------------------------------------------------------------------
+
+@app.get("/api/review-queue")
+async def get_review_queue(db: Session = Depends(get_db)):
+    """
+    Returns emails queued for human review (action=REVIEW, not yet decided).
+    These are moderate-risk emails (score 40-70) the agent wasn't confident about.
+    """
+    pending = (
+        db.query(ProcessedEmail)
+        .filter(
+            ProcessedEmail.action_taken == "REVIEW",
+            ProcessedEmail.reviewed == False,       # noqa: E712
+        )
+        .order_by(ProcessedEmail.processed_at.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "id": e.id,
+            "message_id": e.message_id,
+            "sender": e.sender,
+            "subject": e.subject,
+            "risk_score": e.risk_score,
+            "risk_reasons": e.risk_reasons,
+            "summary": e.summary,
+            "domain_age_days": e.domain_age_days,
+            "attachment_risk": e.attachment_risk,
+            "processed_at": str(e.processed_at),
+        }
+        for e in pending
+    ]
+
+
+@app.get("/api/review-queue/count")
+async def get_review_queue_count(db: Session = Depends(get_db)):
+    count = (
+        db.query(ProcessedEmail)
+        .filter(
+            ProcessedEmail.action_taken == "REVIEW",
+            ProcessedEmail.reviewed == False,       # noqa: E712
+        )
+        .count()
+    )
+    return {"pending": count}
+
+
+@app.post("/api/review-queue/{msg_id}/approve")
+async def approve_review(msg_id: str, db: Session = Depends(get_db)):
+    """
+    Approve a queued email → move to inbox + trust the sender.
+    """
+    from app.gmail.service import GmailService
+    from app.learning.trust_engine import BehavioralTrustEngine
+
+    email = db.query(ProcessedEmail).filter(ProcessedEmail.message_id == msg_id).first()
+    if not email:
+        raise HTTPException(status_code=404, detail="Email not found")
+
+    try:
+        gmail = GmailService()
+        gmail.authenticate()
+        gmail.move_to_inbox(msg_id)
+    except Exception as exc:
+        logger.warning(f"APPROVE: Gmail move failed for {msg_id}: {exc}")
+
+    # Boost sender trust
+    trust_engine = BehavioralTrustEngine(db)
+    trust_engine.update_history(email.sender, action="replied")
+
+    # Update semantic memory
+    try:
+        from app.memory.semantic_store import get_store
+        get_store().add_sender(email=email.sender, trust_score=-40.0, is_trusted=True)
+        get_store().save()
+    except Exception:
+        pass
+
+    email.reviewed         = True
+    email.review_decision  = "APPROVED"
+    email.reviewed_at      = datetime.datetime.now(datetime.timezone.utc)
+    email.classification   = "IMPORTANT"
+    email.action_taken     = "RESTORED"
+    db.commit()
+    return {"message": f"Email approved and moved to inbox. Sender trust updated."}
+
+
+@app.post("/api/review-queue/{msg_id}/reject")
+async def reject_review(msg_id: str, db: Session = Depends(get_db)):
+    """
+    Reject a queued email → quarantine + blacklist sender domain.
+    """
+    from app.gmail.service import GmailService
+    from app.database.models import ThreatIntelligence
+
+    email = db.query(ProcessedEmail).filter(ProcessedEmail.message_id == msg_id).first()
+    if not email:
+        raise HTTPException(status_code=404, detail="Email not found")
+
+    try:
+        gmail = GmailService()
+        gmail.authenticate()
+        label = gmail.create_label("Security Quarantine")
+        if label:
+            gmail.quarantine_message(msg_id, label["id"])
+    except Exception as exc:
+        logger.warning(f"REJECT: Gmail quarantine failed for {msg_id}: {exc}")
+
+    # Blacklist domain
+    sender_domain = email.sender.split("@")[-1].strip(">").strip()
+    if not db.query(ThreatIntelligence).filter(ThreatIntelligence.value == sender_domain).first():
+        db.add(ThreatIntelligence(type="domain", value=sender_domain, risk_level="HIGH"))
+
+    email.reviewed         = True
+    email.review_decision  = "REJECTED"
+    email.reviewed_at      = datetime.datetime.now(datetime.timezone.utc)
+    email.classification   = "THREAT"
+    email.action_taken     = "QUARANTINE"
+    db.commit()
+    return {"message": f"Email rejected and quarantined. Domain {sender_domain} flagged."}
+
+
+@app.post("/api/policy/reload")
+async def reload_policy():
+    """Hot-reload policy.yaml without restarting the server."""
+    try:
+        from app.policy.engine import PolicyEngine
+        from app.agent.loop import _get_policy
+        engine = _get_policy()
+        engine.reload()
+        return {"message": f"Policy reloaded. {len(engine.rules)} rules active."}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
 @app.post("/clean-not-required")
 async def clean_not_required(db: Session = Depends(get_db)):
     """Archives all processed emails that were marked as NOT REQUIRED."""

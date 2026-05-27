@@ -3,197 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GMAIL-SEC // NEURAL-GATEWAY v2.0</title>
+    <title>GMAIL-SEC // NEURAL-GATEWAY v3.0</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
         :root {
-            --bg: #05070a; --panel: #0a0e14; --border: #1a1f26;
-            --cyber-lime: #00ff41; --cyber-blue: #00f0ff;
-            --cyber-red: #ff003c; --cyber-yellow: #f0ff00;
-            --text: #e0e6ed; --text-dim: #6b7280;
+            --bg:#05070a; --panel:#0a0e14; --border:#1a1f26;
+            --lime:#00ff41; --blue:#00f0ff; --red:#ff003c;
+            --yellow:#f0ff00; --orange:#ff8c00; --text:#e0e6ed; --dim:#6b7280;
         }
-        * { box-sizing: border-box; font-family: 'JetBrains Mono', monospace; transition: all 0.15s ease; }
-        body {
-            background-color: var(--bg); color: var(--text);
-            margin: 0; padding: 0.75rem;
-            background-image: linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,0.25) 50%),
-                              linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06));
-            background-size: 100% 2px, 3px 100%;
-            height: 100vh; overflow: hidden;
-        }
-        .header-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            border: 1px solid var(--border); padding: 0.5rem 1.25rem;
-            margin-bottom: 0.6rem; background: var(--panel);
-        }
-        .sys-status { color: var(--cyber-lime); font-size: 0.75rem; }
+        *{box-sizing:border-box;font-family:'JetBrains Mono',monospace;transition:all .15s ease;}
+        body{background:var(--bg);color:var(--text);margin:0;padding:.7rem;
+             background-image:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.25) 50%),
+             linear-gradient(90deg,rgba(255,0,0,.06),rgba(0,255,0,.02),rgba(0,0,255,.06));
+             background-size:100% 2px,3px 100%;height:100vh;overflow:hidden;}
 
-        /* ── Agent Status Strip ── */
-        #agent-status-bar {
-            display: flex; align-items: center; gap: 1.2rem;
-            padding: 0.4rem 1.25rem; border: 1px solid var(--border);
-            background: #080c11; margin-bottom: 0.6rem;
-            font-size: 0.68rem; flex-wrap: wrap;
-        }
-        .agent-pill { display: flex; align-items: center; gap: 0.4rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
-        .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-        .dot-green  { background: var(--cyber-lime);   box-shadow: 0 0 6px var(--cyber-lime);   animation: pulse 1.5s infinite; }
-        .dot-yellow { background: var(--cyber-yellow); box-shadow: 0 0 6px var(--cyber-yellow); animation: pulse 1s infinite; }
-        .dot-red    { background: var(--cyber-red);    box-shadow: 0 0 6px var(--cyber-red);    animation: blink 1s step-end infinite; }
-        .dot-grey   { background: #444; }
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-        @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:0} }
-        .agent-stat { color: var(--text-dim); }
-        .agent-stat span { color: var(--text); }
-        .sep { color: #2a3040; }
+        /* Header */
+        .hdr{display:flex;justify-content:space-between;align-items:center;
+             border:1px solid var(--border);padding:.45rem 1.2rem;margin-bottom:.55rem;background:var(--panel);}
 
-        /* ── Dashboard Grid ── */
-        .dashboard-grid {
-            display: grid; grid-template-columns: 255px 1fr 295px;
-            gap: 0.7rem; height: calc(100vh - 130px);
-        }
-        .panel { background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-        .panel-header {
-            padding: 0.38rem 0.9rem; background: var(--border);
-            font-size: 0.62rem; font-weight: bold; text-transform: uppercase;
-            letter-spacing: 2px; display: flex; justify-content: space-between; flex-shrink: 0;
-        }
-        .stat-box { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-        .stat-label { font-size: 0.57rem; color: var(--text-dim); margin-bottom: 0.18rem; }
-        .stat-value { font-size: 1.25rem; font-weight: bold; color: var(--cyber-blue); }
+        /* Agent Strip */
+        #agent-bar{display:flex;align-items:center;gap:1.1rem;padding:.38rem 1.2rem;
+                   border:1px solid var(--border);background:#080c11;margin-bottom:.55rem;
+                   font-size:.66rem;flex-wrap:wrap;}
+        .pill{display:flex;align-items:center;gap:.4rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+        .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+        .dot-g{background:var(--lime);  box-shadow:0 0 6px var(--lime);  animation:pulse 1.5s infinite;}
+        .dot-y{background:var(--yellow);box-shadow:0 0 6px var(--yellow);animation:pulse 1s infinite;}
+        .dot-r{background:var(--red);   box-shadow:0 0 6px var(--red);   animation:blink 1s step-end infinite;}
+        .dot-x{background:#444;}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+        .as{color:var(--dim);} .as span{color:var(--text);}
+        .sep{color:#2a3040;}
 
-        /* Run History */
-        #run-history { flex: 1; overflow-y: auto; padding: 0.4rem 0.7rem; font-size: 0.6rem; }
-        .run-row { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
-        .run-row:last-child { border-bottom: none; }
-        .run-badge { padding: 1px 5px; font-size: 0.57rem; border: 1px solid transparent; }
-        .run-ok  { color: var(--cyber-lime);   border-color: var(--cyber-lime); }
-        .run-err { color: var(--cyber-red);    border-color: var(--cyber-red); }
-        .run-run { color: var(--cyber-yellow); border-color: var(--cyber-yellow); }
+        /* Review badge */
+        #review-badge{background:var(--orange);color:#000;font-size:.58rem;font-weight:700;
+                      padding:1px 6px;border-radius:3px;display:none;}
 
-        /* Event Log */
-        .log-container { flex: 1; overflow-y: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.67rem; }
-        th { text-align: left; padding: 0.55rem 0.85rem; color: var(--text-dim); border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel); z-index: 10; font-size: 0.58rem; }
-        td { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); cursor: pointer; }
-        tr:hover td { background: rgba(0,240,255,0.05); }
-        .risk-tag { padding: 2px 5px; font-weight: bold; border: 1px solid transparent; font-size: 0.58rem; }
-        .risk-high { color: var(--cyber-red);    border-color: var(--cyber-red);    background: rgba(255,0,60,0.1); }
-        .risk-med  { color: var(--cyber-yellow); border-color: var(--cyber-yellow); background: rgba(240,255,0,0.1); }
-        .risk-low  { color: var(--cyber-lime);   border-color: var(--cyber-lime);   background: rgba(0,255,65,0.1); }
+        /* Grid */
+        .grid{display:grid;grid-template-columns:255px 1fr 295px;gap:.65rem;height:calc(100vh - 125px);}
+        .panel{background:var(--panel);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+        .ph{padding:.35rem .9rem;background:var(--border);font-size:.6rem;font-weight:700;
+            text-transform:uppercase;letter-spacing:2px;display:flex;justify-content:space-between;flex-shrink:0;}
 
-        .chart-box { padding: 0.7rem; flex: 1; min-height: 110px; }
-        #trust-list { padding: 0.7rem; font-size: 0.61rem; flex: 1; overflow-y: auto; }
+        /* Stat boxes */
+        .sb{padding:.6rem 1rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+        .sl{font-size:.56rem;color:var(--dim);margin-bottom:.15rem;}
+        .sv{font-size:1.2rem;font-weight:700;color:var(--blue);}
 
-        /* Modal */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; padding: 3rem; }
-        .modal-content { background: var(--panel); border: 2px solid var(--cyber-blue); height: 100%; display: flex; flex-direction: column; max-width: 840px; margin: 0 auto; }
-        .terminal-header { background: var(--cyber-blue); color: var(--bg); padding: 0.4rem 1rem; font-weight: bold; display: flex; justify-content: space-between; }
-        .terminal-body { flex: 1; padding: 1.4rem; overflow-y: auto; color: var(--cyber-lime); }
-        .term-line { margin-bottom: 0.4rem; line-height: 1.4; }
-        .term-label { color: var(--text-dim); }
-        .btn { background: transparent; border: 1px solid var(--cyber-blue); color: var(--cyber-blue); padding: 0.38rem 0.85rem; cursor: pointer; font-size: 0.63rem; text-transform: uppercase; }
-        .btn:hover { background: var(--cyber-blue); color: var(--bg); }
-        .btn-red { border-color: var(--cyber-red); color: var(--cyber-red); }
-        .btn-red:hover { background: var(--cyber-red); color: var(--bg); }
-        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border); }
+        /* Run history */
+        #run-hist{flex:1;overflow-y:auto;padding:.35rem .65rem;font-size:.59rem;}
+        .rr{display:flex;justify-content:space-between;align-items:center;padding:.28rem 0;border-bottom:1px solid var(--border);}
+        .rr:last-child{border:none;}
+        .rb{padding:1px 5px;font-size:.56rem;border:1px solid transparent;}
+        .rb-ok{color:var(--lime);border-color:var(--lime);}
+        .rb-er{color:var(--red);border-color:var(--red);}
+        .rb-ru{color:var(--yellow);border-color:var(--yellow);}
+
+        /* Event log */
+        .lc{flex:1;overflow-y:auto;}
+        table{width:100%;border-collapse:collapse;font-size:.66rem;}
+        th{text-align:left;padding:.52rem .82rem;color:var(--dim);border-bottom:1px solid var(--border);
+           position:sticky;top:0;background:var(--panel);z-index:10;font-size:.57rem;}
+        td{padding:.52rem .82rem;border-bottom:1px solid var(--border);cursor:pointer;}
+        tr:hover td{background:rgba(0,240,255,.05);}
+        .rt{padding:2px 5px;font-weight:700;border:1px solid transparent;font-size:.57rem;}
+        .rh{color:var(--red);   border-color:var(--red);   background:rgba(255,0,60,.1);}
+        .rm{color:var(--yellow);border-color:var(--yellow);background:rgba(240,255,0,.1);}
+        .rl{color:var(--lime);  border-color:var(--lime);  background:rgba(0,255,65,.1);}
+        .ro{color:var(--orange);border-color:var(--orange);background:rgba(255,140,0,.1);}
+
+        /* Charts */
+        .cb{padding:.65rem;flex:1;min-height:105px;}
+        #trust-list{padding:.65rem;font-size:.6rem;flex:1;overflow-y:auto;}
+
+        /* Buttons */
+        .btn{background:transparent;border:1px solid var(--blue);color:var(--blue);
+             padding:.36rem .82rem;cursor:pointer;font-size:.62rem;text-transform:uppercase;}
+        .btn:hover{background:var(--blue);color:var(--bg);}
+        .btn-red{border-color:var(--red);color:var(--red);}
+        .btn-red:hover{background:var(--red);color:var(--bg);}
+        .btn-grn{border-color:var(--lime);color:var(--lime);}
+        .btn-grn:hover{background:var(--lime);color:var(--bg);}
+        .btn-sm{padding:.25rem .55rem;font-size:.58rem;}
+
+        /* Modal base */
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:1000;padding:2.5rem;}
+        .mc{background:var(--panel);height:100%;display:flex;flex-direction:column;max-width:860px;margin:0 auto;}
+        .mhdr{padding:.4rem 1rem;font-weight:700;display:flex;justify-content:space-between;}
+        .mbdy{flex:1;padding:1.3rem;overflow-y:auto;}
+        .tl{margin-bottom:.38rem;line-height:1.4;}
+        .tlb{color:var(--dim);}
+
+        /* Review Queue modal */
+        #rq-modal .mc{border:2px solid var(--orange);max-width:1100px;}
+        #rq-modal .mhdr{background:var(--orange);color:#000;}
+        #rq-list{display:flex;flex-direction:column;gap:.6rem;}
+        .rq-card{border:1px solid var(--border);padding:.75rem;background:#080c11;}
+        .rq-meta{display:flex;gap:1rem;margin-top:.4rem;font-size:.58rem;color:var(--dim);}
+        .rq-actions{display:flex;gap:.5rem;margin-top:.6rem;}
+
+        /* Forensic modal */
+        #fm .mc{border:2px solid var(--blue);}
+        #fm .mhdr{background:var(--blue);color:var(--bg);}
+
+        ::-webkit-scrollbar{width:4px;}
+        ::-webkit-scrollbar-track{background:var(--bg);}
+        ::-webkit-scrollbar-thumb{background:var(--border);}
     </style>
 </head>
 <body>
 
-<div class="header-bar">
-    <div style="font-size:1.1rem;font-weight:bold;">GMAIL-SEC // NEURAL-GATEWAY <span style="color:var(--text-dim);font-weight:normal;">v2.0</span></div>
-    <div class="sys-status" id="sys-time">SYS_TIME: --:--:--</div>
-    <div style="display:flex;gap:0.5rem;align-items:center;">
-        <div id="ws-status" style="font-size:0.65rem;color:var(--cyber-red);">● WS_OFFLINE</div>
+<!-- Header -->
+<div class="hdr">
+    <div style="font-size:1.05rem;font-weight:700;">GMAIL-SEC // NEURAL-GATEWAY <span style="color:var(--dim);font-weight:400;">v3.0</span></div>
+    <div id="sys-time" style="color:var(--lime);font-size:.72rem;">SYS_TIME: --:--:--</div>
+    <div style="display:flex;gap:.5rem;align-items:center;">
+        <div id="ws-dot" style="font-size:.63rem;color:var(--red);">● WS_OFFLINE</div>
+        <button class="btn" onclick="openReviewQueue()" style="border-color:var(--orange);color:var(--orange);">
+            [ REVIEW_QUEUE ] <span id="review-badge">0</span>
+        </button>
         <button class="btn" onclick="triggerSync()">[ EXEC_SYNC ]</button>
     </div>
 </div>
 
-<!-- AGENT STATUS BAR -->
-<div id="agent-status-bar">
-    <div class="agent-pill">
-        <div class="dot dot-grey" id="agent-dot"></div>
-        <span id="agent-status-text" style="color:var(--text-dim);">AGENT: LOADING…</span>
-    </div>
+<!-- Agent Status Bar -->
+<div id="agent-bar">
+    <div class="pill"><div class="dot dot-x" id="adot"></div><span id="atxt" style="color:var(--dim);">AGENT: LOADING…</span></div>
     <span class="sep">│</span>
-    <div class="agent-stat">LAST_RUN: <span id="agent-last-run">–</span></div>
-    <span class="sep">│</span>
-    <div class="agent-stat">CYCLE_EMAILS: <span id="agent-cycle-emails">–</span></div>
-    <span class="sep">│</span>
-    <div class="agent-stat">CYCLE_THREATS: <span id="agent-cycle-threats">–</span></div>
-    <span class="sep">│</span>
-    <div class="agent-stat">NEXT_CYCLE: <span id="agent-next-run" style="color:var(--cyber-yellow);">–</span></div>
-    <span class="sep">│</span>
-    <div class="agent-stat">TOTAL_RUNS: <span id="agent-total-runs">–</span></div>
-    <span class="sep">│</span>
-    <div class="agent-stat">LIFETIME_THREATS: <span id="agent-total-threats" style="color:var(--cyber-red);">–</span></div>
+    <div class="as">LAST_RUN: <span id="a-last">–</span></div><span class="sep">│</span>
+    <div class="as">CYCLE_EMAILS: <span id="a-ce">–</span></div><span class="sep">│</span>
+    <div class="as">CYCLE_THREATS: <span id="a-ct">–</span></div><span class="sep">│</span>
+    <div class="as">NEXT_CYCLE: <span id="a-nxt" style="color:var(--yellow);">–</span></div><span class="sep">│</span>
+    <div class="as">TOTAL_RUNS: <span id="a-tr">–</span></div><span class="sep">│</span>
+    <div class="as">LIFETIME_THREATS: <span id="a-lt" style="color:var(--red);">–</span></div><span class="sep">│</span>
+    <div class="as">PENDING_REVIEW: <span id="a-pr" style="color:var(--orange);">0</span></div>
 </div>
 
-<div class="dashboard-grid">
+<!-- Dashboard Grid -->
+<div class="grid">
 
-    <!-- LEFT: stats + chart + run history -->
+    <!-- Left: stats + chart + run history -->
     <div class="panel">
-        <div class="panel-header"><span>METRICS_FEED</span><span style="color:var(--cyber-lime);">LIVE</span></div>
-        <div class="stat-box">
-            <div class="stat-label">TOTAL_PACKETS_SCANNED</div>
-            <div class="stat-value" id="stat-total">0</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">NEURAL_THREAT_BLOCKS</div>
-            <div class="stat-value" id="stat-threats" style="color:var(--cyber-red);">0</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">TRUSTED_SENDERS</div>
-            <div class="stat-value" id="stat-trust" style="color:var(--cyber-lime);">0</div>
-        </div>
-        <div class="panel-header"><span>THREAT_DISTRIBUTION</span></div>
-        <div class="chart-box" style="max-height:145px;"><canvas id="distChart"></canvas></div>
-        <div class="panel-header"><span>AGENT_RUN_HISTORY</span></div>
-        <div id="run-history"><div style="color:var(--text-dim);padding:0.5rem;font-size:0.6rem;">Loading…</div></div>
+        <div class="ph"><span>METRICS_FEED</span><span style="color:var(--lime);">LIVE</span></div>
+        <div class="sb"><div class="sl">TOTAL_PACKETS_SCANNED</div><div class="sv" id="s-total">0</div></div>
+        <div class="sb"><div class="sl">NEURAL_THREAT_BLOCKS</div><div class="sv" id="s-threats" style="color:var(--red);">0</div></div>
+        <div class="sb"><div class="sl">PENDING_HUMAN_REVIEW</div><div class="sv" id="s-review" style="color:var(--orange);">0</div></div>
+        <div class="sb"><div class="sl">TRUSTED_SENDERS</div><div class="sv" id="s-trust" style="color:var(--lime);">0</div></div>
+        <div class="ph"><span>THREAT_DISTRIBUTION</span></div>
+        <div class="cb" style="max-height:135px;"><canvas id="distChart"></canvas></div>
+        <div class="ph"><span>AGENT_RUN_HISTORY</span></div>
+        <div id="run-hist"><div style="color:var(--dim);padding:.5rem;font-size:.59rem;">Loading…</div></div>
     </div>
 
-    <!-- CENTRE: event log -->
+    <!-- Centre: event log -->
     <div class="panel">
-        <div class="panel-header"><span>NEURAL_EVENT_LOG</span><span>FILTER: ALL_TRAFFIC</span></div>
-        <div class="log-container">
+        <div class="ph"><span>NEURAL_EVENT_LOG</span><span>ALL_TRAFFIC</span></div>
+        <div class="lc">
             <table>
-                <thead><tr>
-                    <th>TIMESTAMP</th><th>SOURCE_NODE</th><th>SUBJECT_DATA</th><th>RISK</th><th>DECISION</th>
-                </tr></thead>
-                <tbody id="event-log-body"></tbody>
+                <thead><tr><th>TIMESTAMP</th><th>SOURCE</th><th>SUBJECT</th><th>RISK</th><th>DECISION</th></tr></thead>
+                <tbody id="log-body"></tbody>
             </table>
         </div>
     </div>
 
-    <!-- RIGHT: trend + trust -->
+    <!-- Right: trend + trust -->
     <div class="panel">
-        <div class="panel-header"><span>THREAT_TREND_VECTOR</span></div>
-        <div class="chart-box" style="max-height:195px;"><canvas id="trendChart"></canvas></div>
-        <div class="panel-header"><span>BEHAVIORAL_TRUST_GRAPH</span></div>
-        <div id="trust-list"><div style="color:var(--text-dim);font-size:0.6rem;">Loading…</div></div>
+        <div class="ph"><span>THREAT_TREND_VECTOR</span></div>
+        <div class="cb" style="max-height:190px;"><canvas id="trendChart"></canvas></div>
+        <div class="ph"><span>BEHAVIORAL_TRUST_GRAPH</span></div>
+        <div id="trust-list"><div style="color:var(--dim);font-size:.59rem;">Loading…</div></div>
     </div>
 </div>
 
-<!-- FORENSIC MODAL -->
-<div id="forensic-modal" class="modal" onclick="closeModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <div class="terminal-header">
-            <span>FORENSIC_ANALYSIS_REPORT</span>
-            <span style="cursor:pointer;" onclick="closeModal()">[X]</span>
-        </div>
-        <div class="terminal-body">
-            <div class="term-line"><span class="term-label">MSG_ID: </span><span id="m-id"></span></div>
-            <div class="term-line"><span class="term-label">SENDER: </span><span id="m-sender"></span></div>
-            <div class="term-line"><span class="term-label">SUBJECT: </span><span id="m-subject"></span></div>
-            <hr style="border:0;border-top:1px solid #1a1f26;margin:1rem 0;">
-            <div class="term-line" style="color:var(--cyber-blue);">[ AI_NEURAL_ASSESSMENT ]</div>
-            <div id="m-summary" style="margin-bottom:1rem;white-space:pre-wrap;"></div>
-            <div class="term-line" style="color:var(--cyber-blue);">[ RISK_VECTOR_MAP ]</div>
-            <div id="m-factors" style="margin-bottom:1rem;"></div>
-            <hr style="border:0;border-top:1px solid #1a1f26;margin:1rem 0;">
-            <div style="display:flex;gap:1rem;">
+<!-- ── Forensic Modal ── -->
+<div id="fm" class="modal" onclick="closeFM()">
+    <div class="mc" onclick="event.stopPropagation()">
+        <div class="mhdr"><span>FORENSIC_ANALYSIS_REPORT</span><span style="cursor:pointer;" onclick="closeFM()">[X]</span></div>
+        <div class="mbdy" style="color:var(--lime);">
+            <div class="tl"><span class="tlb">MSG_ID: </span><span id="m-id"></span></div>
+            <div class="tl"><span class="tlb">SENDER: </span><span id="m-sender"></span></div>
+            <div class="tl"><span class="tlb">SUBJECT: </span><span id="m-subject"></span></div>
+            <div class="tl"><span class="tlb">DOMAIN_AGE: </span><span id="m-age"></span></div>
+            <div class="tl"><span class="tlb">ATTACH_RISK: </span><span id="m-attach"></span></div>
+            <hr style="border:0;border-top:1px solid #1a1f26;margin:.9rem 0;">
+            <div class="tl" style="color:var(--blue);">[ AI_NEURAL_ASSESSMENT ]</div>
+            <div id="m-summary" style="margin-bottom:.9rem;white-space:pre-wrap;"></div>
+            <div class="tl" style="color:var(--blue);">[ RISK_VECTOR_MAP ]</div>
+            <div id="m-factors" style="margin-bottom:.9rem;"></div>
+            <hr style="border:0;border-top:1px solid #1a1f26;margin:.9rem 0;">
+            <div style="display:flex;gap:.8rem;">
                 <button class="btn" onclick="restoreEmail()">[ AUTHORIZE_TRAFFIC ]</button>
                 <button class="btn btn-red" onclick="reportEmail()">[ TERMINATE_SOURCE ]</button>
             </div>
@@ -201,199 +201,244 @@
     </div>
 </div>
 
+<!-- ── Review Queue Modal ── -->
+<div id="rq-modal" class="modal" onclick="closeRQ()">
+    <div class="mc" onclick="event.stopPropagation()">
+        <div class="mhdr">
+            <span>HUMAN_REVIEW_QUEUE — Moderate-Risk Emails Awaiting Decision</span>
+            <span style="cursor:pointer;" onclick="closeRQ()">[X]</span>
+        </div>
+        <div class="mbdy">
+            <div style="font-size:.63rem;color:var(--dim);margin-bottom:1rem;">
+                These emails scored between 40–70. The agent wasn't confident enough to auto-act.
+                <b style="color:var(--text);">Approve</b> → moves to inbox + trusts sender.
+                <b style="color:var(--red);">Reject</b> → quarantines + blacklists domain.
+            </div>
+            <div id="rq-list">
+                <div style="color:var(--dim);">Loading…</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-let currentEmails = [], activeId = null, chartInstances = {}, nextRunCountdown = 300;
+let emails=[], activeId=null, charts={}, countdown=300;
 
 /* Clock */
-function updateTime() {
-    const n = new Date(), p = v => String(v).padStart(2,'0');
-    document.getElementById('sys-time').innerText = `SYS_TIME: ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
-}
-setInterval(updateTime, 1000);
+setInterval(()=>{const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('sys-time').innerText=`SYS_TIME: ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;},1000);
 
-/* Countdown ticker */
-setInterval(() => {
-    if (nextRunCountdown > 0) nextRunCountdown--;
-    const m = Math.floor(nextRunCountdown/60), s = nextRunCountdown%60;
-    document.getElementById('agent-next-run').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}, 1000);
+/* Countdown */
+setInterval(()=>{if(countdown>0)countdown--;const m=Math.floor(countdown/60),s=countdown%60;document.getElementById('a-nxt').innerText=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;},1000);
 
-/* ── Agent pill renderer ── */
-function applyAgentState(status, cycleEmails, cycleThreats, lastRunAt) {
-    const dot = document.getElementById('agent-dot');
-    const txt = document.getElementById('agent-status-text');
-    const st  = (status||'IDLE').toUpperCase();
-
-    dot.className = 'dot';
-    if      (st === 'RUNNING')   { dot.classList.add('dot-yellow'); txt.style.color = 'var(--cyber-yellow)'; }
-    else if (st === 'COMPLETED' || st === 'IDLE') { dot.classList.add('dot-green'); txt.style.color = 'var(--cyber-lime)'; }
-    else if (st === 'ERROR' || st === 'STALE')    { dot.classList.add('dot-red');   txt.style.color = 'var(--cyber-red)'; }
-    else                          { dot.classList.add('dot-grey'); txt.style.color = 'var(--text-dim)'; }
-
-    txt.innerText = `AGENT: ${st}`;
-    if (cycleEmails !== undefined) document.getElementById('agent-cycle-emails').innerText  = cycleEmails;
-    if (cycleThreats !== undefined) document.getElementById('agent-cycle-threats').innerText = cycleThreats;
-    if (lastRunAt) {
-        const t = new Date(lastRunAt);
-        document.getElementById('agent-last-run').innerText = isNaN(t) ? lastRunAt : t.toLocaleTimeString();
-    }
+/* Agent pill */
+function setAgent(status,ce,ct,lastAt){
+    const dot=document.getElementById('adot'),txt=document.getElementById('atxt');
+    const st=(status||'IDLE').toUpperCase();
+    dot.className='dot';
+    if(st==='RUNNING'){dot.classList.add('dot-y');txt.style.color='var(--yellow)';}
+    else if(st==='COMPLETED'||st==='IDLE'){dot.classList.add('dot-g');txt.style.color='var(--lime)';}
+    else if(st==='ERROR'||st==='STALE'){dot.classList.add('dot-r');txt.style.color='var(--red)';}
+    else{dot.classList.add('dot-x');txt.style.color='var(--dim)';}
+    txt.innerText=`AGENT: ${st}`;
+    if(ce!==undefined)document.getElementById('a-ce').innerText=ce;
+    if(ct!==undefined)document.getElementById('a-ct').innerText=ct;
+    if(lastAt){const t=new Date(lastAt);document.getElementById('a-last').innerText=isNaN(t)?lastAt:t.toLocaleTimeString();}
 }
 
-/* ── Agent Status API ── */
-async function refreshAgentStatus() {
-    try {
-        const s = await fetch('/api/agent/status').then(r => r.json());
-        applyAgentState(s.agent_status, s.last_run.emails_processed, s.last_run.threats_blocked, s.last_run.started_at);
-        nextRunCountdown = s.next_run_in_seconds || 300;
-        document.getElementById('agent-total-runs').innerText    = s.lifetime_stats.total_runs;
-        document.getElementById('agent-total-threats').innerText = s.lifetime_stats.total_threats_blocked;
-    } catch(e) {
-        document.getElementById('agent-status-text').innerText = 'AGENT: UNREACHABLE';
-        document.getElementById('agent-dot').className = 'dot dot-red';
-    }
+async function refreshAgent(){
+    try{
+        const s=await fetch('/api/agent/status').then(r=>r.json());
+        setAgent(s.agent_status,s.last_run.emails_processed,s.last_run.threats_blocked,s.last_run.started_at);
+        countdown=s.next_run_in_seconds||300;
+        document.getElementById('a-tr').innerText=s.lifetime_stats.total_runs;
+        document.getElementById('a-lt').innerText=s.lifetime_stats.total_threats_blocked;
+    }catch(e){document.getElementById('atxt').innerText='AGENT: UNREACHABLE';}
 }
 
-/* ── Agent Run Logs ── */
-async function refreshAgentLogs() {
-    try {
-        const runs = await fetch('/api/agent/logs?limit=8').then(r => r.json());
-        const el = document.getElementById('run-history');
-        if (!runs.length) { el.innerHTML = '<div style="color:var(--text-dim);padding:0.5rem;">No runs yet.</div>'; return; }
-        el.innerHTML = runs.map(r => {
-            const cls  = r.status==='COMPLETED'?'run-ok': r.status==='ERROR'?'run-err':'run-run';
-            const time = r.started_at ? new Date(r.started_at).toLocaleTimeString() : '–';
-            const dur  = r.duration_seconds !== null ? `${r.duration_seconds}s` : '…';
-            return `<div class="run-row">
-                <div>
-                    <div style="color:var(--text)">${time}</div>
-                    <div style="color:var(--text-dim)">${r.emails_processed} emails · ${r.threats_blocked} threats · ${dur}</div>
-                    ${r.error_msg?`<div style="color:var(--cyber-red);font-size:0.55rem;">${r.error_msg.substring(0,60)}</div>`:''}
-                </div>
-                <span class="run-badge ${cls}">${r.status}</span>
+async function refreshAgentLogs(){
+    try{
+        const runs=await fetch('/api/agent/logs?limit=8').then(r=>r.json());
+        const el=document.getElementById('run-hist');
+        if(!runs.length){el.innerHTML='<div style="color:var(--dim);padding:.5rem;">No runs yet.</div>';return;}
+        el.innerHTML=runs.map(r=>{
+            const cls=r.status==='COMPLETED'?'rb-ok':r.status==='ERROR'?'rb-er':'rb-ru';
+            const t=r.started_at?new Date(r.started_at).toLocaleTimeString():'–';
+            const d=r.duration_seconds!==null?`${r.duration_seconds}s`:'…';
+            return`<div class="rr">
+                <div><div style="color:var(--text)">${t}</div>
+                <div style="color:var(--dim)">${r.emails_processed} emails · ${r.threats_blocked} threats · ${d}</div>
+                ${r.error_msg?`<div style="color:var(--red);font-size:.54rem;">${r.error_msg.substring(0,55)}</div>`:''}</div>
+                <span class="rb ${cls}">${r.status}</span>
             </div>`;
         }).join('');
-    } catch(e) { console.warn('logs err', e); }
+    }catch(e){}
 }
 
-/* ── WebSocket: forensics ── */
-function connectForensicWS() {
-    const ws = new WebSocket(`ws://${location.host}/ws/forensics`);
-    ws.onopen  = () => { document.getElementById('ws-status').innerText = '● WS_LIVE'; document.getElementById('ws-status').style.color = 'var(--cyber-lime)'; };
-    ws.onmessage = () => refreshData();
-    ws.onclose = () => { document.getElementById('ws-status').innerText = '● WS_OFFLINE'; document.getElementById('ws-status').style.color = 'var(--cyber-red)'; setTimeout(connectForensicWS, 5000); };
+async function refreshReviewCount(){
+    try{
+        const d=await fetch('/api/review-queue/count').then(r=>r.json());
+        const n=d.pending||0;
+        document.getElementById('a-pr').innerText=n;
+        document.getElementById('s-review').innerText=n;
+        const badge=document.getElementById('review-badge');
+        if(n>0){badge.style.display='inline';badge.innerText=n;}
+        else{badge.style.display='none';}
+    }catch(e){}
 }
 
-/* ── WebSocket: agent heartbeat ── */
-function connectAgentWS() {
-    const ws = new WebSocket(`ws://${location.host}/ws/agent`);
-    ws.onmessage = evt => {
-        try {
-            const d = JSON.parse(evt.data);
-            applyAgentState(d.status || d.agent_status, d.emails_processed, d.threats_blocked, d.last_run_at || d.started_at);
-            if (d.event === 'cycle_done' || d.event === 'cycle_error') refreshAgentLogs();
-        } catch(e) {}
+/* WebSockets */
+function connectForensicWS(){
+    const ws=new WebSocket(`ws://${location.host}/ws/forensics`);
+    ws.onopen=()=>{document.getElementById('ws-dot').innerText='● WS_LIVE';document.getElementById('ws-dot').style.color='var(--lime)';};
+    ws.onmessage=()=>refreshData();
+    ws.onclose=()=>{document.getElementById('ws-dot').innerText='● WS_OFFLINE';document.getElementById('ws-dot').style.color='var(--red)';setTimeout(connectForensicWS,5000);};
+}
+function connectAgentWS(){
+    const ws=new WebSocket(`ws://${location.host}/ws/agent`);
+    ws.onmessage=evt=>{
+        try{
+            const d=JSON.parse(evt.data);
+            setAgent(d.status||d.agent_status,d.emails_processed,d.threats_blocked,d.last_run_at||d.started_at);
+            if(d.event==='cycle_done'||d.event==='cycle_error'){refreshAgentLogs();refreshReviewCount();}
+        }catch(e){}
     };
-    ws.onclose = () => setTimeout(connectAgentWS, 5000);
+    ws.onclose=()=>setTimeout(connectAgentWS,5000);
 }
 
-/* ── Main data refresh ── */
-async function refreshData() {
-    try {
-        const [emails, analytics, trust] = await Promise.all([
+/* Main data */
+async function refreshData(){
+    try{
+        const[e,a,t]=await Promise.all([
             fetch('/emails').then(r=>r.json()),
             fetch('/api/analytics/summary').then(r=>r.json()),
             fetch('/trust-graph').then(r=>r.json()),
         ]);
-        currentEmails = emails;
-        renderLog(emails); renderStats(emails, trust); renderCharts(analytics); renderTrust(trust);
-    } catch(e) { console.error('DATA_FETCH_ERROR:', e); }
+        emails=e;
+        renderLog(e);renderStats(e,t);renderCharts(a);renderTrust(t);
+    }catch(e){console.error(e);}
 }
 
-function renderLog(emails) {
-    document.getElementById('event-log-body').innerHTML = emails.map((e,i) => `
+function renderLog(e){
+    document.getElementById('log-body').innerHTML=e.map((m,i)=>`
         <tr onclick="openForensics(${i})">
-            <td style="color:var(--text-dim)">${new Date(e.processed_at).toLocaleTimeString()}</td>
-            <td style="color:var(--cyber-blue)">${e.sender.substring(0,26)}…</td>
-            <td>${e.subject.substring(0,36)}…</td>
-            <td><span class="risk-tag ${getRiskClass(e.risk_score)}">${Math.round(e.risk_score)}</span></td>
-            <td style="color:${e.classification==='THREAT'?'var(--cyber-red)':e.classification==='REVIEW'?'var(--cyber-yellow)':'var(--text)'}">${e.classification}</td>
+            <td style="color:var(--dim)">${new Date(m.processed_at).toLocaleTimeString()}</td>
+            <td style="color:var(--blue)">${m.sender.substring(0,25)}…</td>
+            <td>${m.subject.substring(0,35)}…</td>
+            <td><span class="rt ${rc(m.risk_score)}">${Math.round(m.risk_score)}</span></td>
+            <td style="color:${m.classification==='THREAT'?'var(--red)':m.action_taken==='REVIEW'?'var(--orange)':m.classification==='REVIEW'?'var(--yellow)':'var(--text)'}">${m.action_taken==='REVIEW'?'⏳ REVIEW':m.classification}</td>
         </tr>`).join('');
 }
+function rc(s){return s>70?'rh':s>30?'rm':'rl';}
 
-function getRiskClass(s) { return s>70?'risk-high':s>30?'risk-med':'risk-low'; }
-
-function renderStats(emails, trust) {
-    document.getElementById('stat-total').innerText   = emails.length;
-    document.getElementById('stat-threats').innerText = emails.filter(e=>e.classification==='THREAT').length;
-    document.getElementById('stat-trust').innerText   = trust.filter(t=>t.is_trusted).length;
+function renderStats(e,t){
+    document.getElementById('s-total').innerText=e.length;
+    document.getElementById('s-threats').innerText=e.filter(x=>x.classification==='THREAT').length;
+    document.getElementById('s-trust').innerText=t.filter(x=>x.is_trusted).length;
 }
 
-function renderCharts(data) {
-    const tCtx = document.getElementById('trendChart').getContext('2d');
-    if (chartInstances.trend) chartInstances.trend.destroy();
-    chartInstances.trend = new Chart(tCtx, {
-        type:'line',
-        data:{ labels:data.trend.map(t=>t.date), datasets:[{data:data.trend.map(t=>t.count),borderColor:'#00f0ff',borderWidth:2,pointRadius:2,pointBackgroundColor:'#00f0ff',fill:true,backgroundColor:'rgba(0,240,255,0.05)',tension:0.4}]},
-        options:{responsive:true,maintainAspectRatio:false,scales:{x:{display:false},y:{grid:{color:'#1a1f26'},ticks:{color:'#6b7280',font:{size:8}}}},plugins:{legend:{display:false}}}
-    });
-    const dCtx = document.getElementById('distChart').getContext('2d');
-    if (chartInstances.dist) chartInstances.dist.destroy();
-    chartInstances.dist = new Chart(dCtx, {
-        type:'doughnut',
-        data:{labels:Object.keys(data.classifications),datasets:[{data:Object.values(data.classifications),backgroundColor:['#ff003c','#00f0ff','#f0ff00','#00ff41'],borderWidth:0}]},
-        options:{cutout:'78%',plugins:{legend:{display:false}},maintainAspectRatio:false}
-    });
+function renderCharts(data){
+    const tc=document.getElementById('trendChart').getContext('2d');
+    if(charts.t)charts.t.destroy();
+    charts.t=new Chart(tc,{type:'line',data:{labels:data.trend.map(x=>x.date),datasets:[{data:data.trend.map(x=>x.count),borderColor:'#00f0ff',borderWidth:2,pointRadius:2,pointBackgroundColor:'#00f0ff',fill:true,backgroundColor:'rgba(0,240,255,.05)',tension:.4}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{display:false},y:{grid:{color:'#1a1f26'},ticks:{color:'#6b7280',font:{size:8}}}},plugins:{legend:{display:false}}}});
+    const dc=document.getElementById('distChart').getContext('2d');
+    if(charts.d)charts.d.destroy();
+    charts.d=new Chart(dc,{type:'doughnut',data:{labels:Object.keys(data.classifications),datasets:[{data:Object.values(data.classifications),backgroundColor:['#ff003c','#00f0ff','#f0ff00','#00ff41','#ff8c00'],borderWidth:0}]},options:{cutout:'78%',plugins:{legend:{display:false}},maintainAspectRatio:false}});
 }
 
-function renderTrust(trust) {
-    document.getElementById('trust-list').innerHTML = trust.slice(0,10).map(t=>`
-        <div style="margin-bottom:0.55rem;border-left:2px solid ${t.is_trusted?'#00ff41':'#1a1f26'};padding-left:0.5rem;">
-            <div style="color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.email}</div>
-            <div style="display:flex;justify-content:space-between;font-size:0.57rem;">
-                <span>VECTORS: ${t.sent_count}</span>
-                <span style="color:${t.is_trusted?'#00ff41':'#f0ff00'}">${t.is_trusted?'TRUSTED':'NEUTRAL'}</span>
+function renderTrust(t){
+    document.getElementById('trust-list').innerHTML=t.slice(0,10).map(x=>`
+        <div style="margin-bottom:.5rem;border-left:2px solid ${x.is_trusted?'#00ff41':'#1a1f26'};padding-left:.5rem;">
+            <div style="color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${x.email}</div>
+            <div style="display:flex;justify-content:space-between;font-size:.56rem;">
+                <span>VECTORS: ${x.sent_count}</span>
+                <span style="color:${x.is_trusted?'#00ff41':'#f0ff00'}">${x.is_trusted?'TRUSTED':'NEUTRAL'}</span>
             </div>
         </div>`).join('');
 }
 
-/* ── Forensic Modal ── */
-function openForensics(idx) {
-    const e = currentEmails[idx];
-    activeId = e.message_id;
-    document.getElementById('m-id').innerText      = e.message_id;
-    document.getElementById('m-sender').innerText  = e.sender;
-    document.getElementById('m-subject').innerText = e.subject;
-    document.getElementById('m-summary').innerText = e.summary || 'NO_DATA_AVAILABLE';
-    document.getElementById('m-factors').innerHTML = (e.risk_reasons||'NONE_DETECTED').split(',').map(f=>`<span class="risk-tag risk-med" style="display:inline-block;margin:2px;">${f.trim()}</span>`).join('');
-    document.getElementById('forensic-modal').style.display = 'block';
+/* Forensic modal */
+function openForensics(i){
+    const e=emails[i];activeId=e.message_id;
+    document.getElementById('m-id').innerText=e.message_id;
+    document.getElementById('m-sender').innerText=e.sender;
+    document.getElementById('m-subject').innerText=e.subject;
+    document.getElementById('m-age').innerText=e.domain_age_days!=null?`${e.domain_age_days} days`:'Unknown';
+    document.getElementById('m-attach').innerText=e.attachment_risk||'NONE';
+    document.getElementById('m-summary').innerText=e.summary||'NO_DATA_AVAILABLE';
+    document.getElementById('m-factors').innerHTML=(e.risk_reasons||'NONE_DETECTED').split(',').map(f=>`<span class="rt rm" style="display:inline-block;margin:2px;">${f.trim()}</span>`).join('');
+    document.getElementById('fm').style.display='block';
 }
-function closeModal() { document.getElementById('forensic-modal').style.display='none'; }
-async function restoreEmail() { await fetch(`/emails/${activeId}/restore`,{method:'POST'}); closeModal(); refreshData(); }
-async function reportEmail()  { await fetch(`/emails/${activeId}/report`,{method:'POST'});  closeModal(); refreshData(); }
+function closeFM(){document.getElementById('fm').style.display='none';}
+async function restoreEmail(){await fetch(`/emails/${activeId}/restore`,{method:'POST'});closeFM();refreshData();}
+async function reportEmail(){await fetch(`/emails/${activeId}/report`,{method:'POST'});closeFM();refreshData();}
 
-/* ── Manual Sync ── */
-async function triggerSync() {
-    const btn = document.querySelector('button[onclick="triggerSync()"]');
-    btn.innerText='[ SYNCING… ]'; btn.disabled=true;
-    applyAgentState('RUNNING', undefined, undefined, undefined);
-    try {
-        const res = await fetch('/sync',{method:'POST'}).then(r=>r.json());
-        console.log('SYNC RESULT:', res);
-    } catch(e) { console.error('SYNC_ERROR:', e); }
-    await Promise.all([refreshData(), refreshAgentStatus(), refreshAgentLogs()]);
-    btn.innerText='[ EXEC_SYNC ]'; btn.disabled=false;
+/* Review Queue modal */
+async function openReviewQueue(){
+    document.getElementById('rq-modal').style.display='block';
+    const list=document.getElementById('rq-list');
+    list.innerHTML='<div style="color:var(--dim);">Loading…</div>';
+    try{
+        const items=await fetch('/api/review-queue').then(r=>r.json());
+        if(!items.length){
+            list.innerHTML='<div style="color:var(--lime);padding:.5rem;">✓ No emails pending review. All clear.</div>';
+            return;
+        }
+        list.innerHTML=items.map(e=>`
+            <div class="rq-card" id="rqc-${e.message_id}">
+                <div style="font-size:.7rem;color:var(--text);">${e.subject||'(no subject)'}</div>
+                <div class="rq-meta">
+                    <span>FROM: <span style="color:var(--blue);">${e.sender}</span></span>
+                    <span>RISK: <span class="rt ${e.risk_score>60?'rh':'rm'}">${Math.round(e.risk_score)}</span></span>
+                    <span>AGE: ${e.domain_age_days!=null?e.domain_age_days+'d':'?'}</span>
+                    <span>ATTACH: <span style="color:${e.attachment_risk==='CRITICAL'?'var(--red)':e.attachment_risk==='HIGH'?'var(--orange)':'var(--dim)'}">${e.attachment_risk||'NONE'}</span></span>
+                    <span style="color:var(--dim)">${new Date(e.processed_at).toLocaleString()}</span>
+                </div>
+                <div style="font-size:.62rem;color:var(--dim);margin-top:.35rem;">${(e.risk_reasons||'').substring(0,120)}</div>
+                <div style="font-size:.61rem;color:var(--text);margin-top:.3rem;font-style:italic;">${(e.summary||'').substring(0,150)}</div>
+                <div class="rq-actions">
+                    <button class="btn btn-grn btn-sm" onclick="reviewDecide('${e.message_id}','approve')">[ ✓ APPROVE — Move to Inbox ]</button>
+                    <button class="btn btn-red btn-sm" onclick="reviewDecide('${e.message_id}','reject')">[ ✗ REJECT — Quarantine + Blacklist ]</button>
+                </div>
+            </div>`).join('');
+    }catch(err){list.innerHTML=`<div style="color:var(--red);">Error loading queue: ${err}</div>`;}
 }
 
-/* ── Polling fallback ── */
-setInterval(refreshData,           30_000);
-setInterval(() => { refreshAgentStatus(); refreshAgentLogs(); }, 60_000);
+async function reviewDecide(msgId,action){
+    const card=document.getElementById(`rqc-${msgId}`);
+    if(card){card.style.opacity='.4';card.style.pointerEvents='none';}
+    try{
+        const res=await fetch(`/api/review-queue/${msgId}/${action}`,{method:'POST'}).then(r=>r.json());
+        if(card){
+            card.style.background=action==='approve'?'rgba(0,255,65,.08)':'rgba(255,0,60,.08)';
+            card.innerHTML=`<div style="padding:.5rem;color:${action==='approve'?'var(--lime)':'var(--red)'};">
+                ${action==='approve'?'✓ APPROVED — Moved to inbox':'✗ REJECTED — Quarantined'}<br>
+                <span style="color:var(--dim);font-size:.58rem;">${res.message}</span>
+            </div>`;
+            card.style.opacity='1';
+        }
+    }catch(e){if(card){card.style.opacity='1';card.style.pointerEvents='auto';}}
+    refreshReviewCount();refreshData();
+}
 
-/* ── Boot ── */
-refreshData();
-refreshAgentStatus();
-refreshAgentLogs();
-connectForensicWS();
-connectAgentWS();
+function closeRQ(){document.getElementById('rq-modal').style.display='none';}
+
+/* Manual Sync */
+async function triggerSync(){
+    const btn=document.querySelector('button[onclick="triggerSync()"]');
+    btn.innerText='[ SYNCING… ]';btn.disabled=true;
+    setAgent('RUNNING',undefined,undefined,undefined);
+    try{await fetch('/sync',{method:'POST'}).then(r=>r.json());}catch(e){}
+    await Promise.all([refreshData(),refreshAgent(),refreshAgentLogs(),refreshReviewCount()]);
+    btn.innerText='[ EXEC_SYNC ]';btn.disabled=false;
+}
+
+/* Polling fallbacks */
+setInterval(refreshData,30_000);
+setInterval(()=>{refreshAgent();refreshAgentLogs();refreshReviewCount();},60_000);
+
+/* Boot */
+refreshData();refreshAgent();refreshAgentLogs();refreshReviewCount();
+connectForensicWS();connectAgentWS();
 </script>
 </body>
 </html>

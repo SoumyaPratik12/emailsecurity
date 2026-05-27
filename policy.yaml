@@ -1,0 +1,126 @@
+version: "1.0"
+
+# ═══════════════════════════════════════════════════════════════
+#  EMAIL SECURITY AGENT — POLICY RULES
+#  Rules are evaluated in priority order (lowest = highest priority).
+#  First matching rule wins and determines action + classification.
+# ═══════════════════════════════════════════════════════════════
+
+rules:
+
+  # ── Tier 1: Absolute Blocks ─────────────────────────────────
+  - name: "Blacklisted Domain"
+    priority: 1
+    conditions:
+      domain_blacklisted: true
+    action: DELETE
+    classification: THREAT
+    log_reason: "Sender domain is blacklisted"
+
+  - name: "VirusTotal Confirmed Malicious"
+    priority: 2
+    conditions:
+      virustotal_malicious: true
+    action: DELETE
+    classification: THREAT
+    log_reason: "VirusTotal confirmed malicious URL"
+
+  - name: "MalwareBazaar Hash Hit"
+    priority: 3
+    conditions:
+      malwarebazaar_hit: true
+    action: DELETE
+    classification: THREAT
+    log_reason: "Attachment hash found in MalwareBazaar"
+
+  # ── Tier 2: Critical Score ───────────────────────────────────
+  - name: "Critical Risk Score"
+    priority: 4
+    conditions:
+      risk_score_gte: 90
+    action: DELETE
+    classification: THREAT
+    log_reason: "Risk score critical (>=90)"
+
+  # ── Tier 3: High Risk ────────────────────────────────────────
+  - name: "Macro-Infected Attachment"
+    priority: 5
+    conditions:
+      has_macros: true
+    action: QUARANTINE
+    classification: REVIEW
+    log_reason: "VBA macros detected in attachment"
+
+  - name: "Dangerous Executable Attachment"
+    priority: 6
+    conditions:
+      dangerous_attachment: true
+      risk_score_gte: 50
+    action: QUARANTINE
+    classification: REVIEW
+    log_reason: "Dangerous attachment + elevated risk"
+
+  - name: "AI Flagged Dangerous"
+    priority: 7
+    conditions:
+      ai_classification: DANGEROUS
+      risk_score_gte: 55
+    action: QUARANTINE
+    classification: REVIEW
+    log_reason: "AI flagged as dangerous content"
+
+  - name: "High Risk Score"
+    priority: 8
+    conditions:
+      risk_score_gte: 70
+    action: QUARANTINE
+    classification: REVIEW
+    log_reason: "High risk score (>=70)"
+
+  # ── Tier 4: Brand-New Domain ─────────────────────────────────
+  - name: "Very Young Domain (< 14 days)"
+    priority: 9
+    conditions:
+      domain_age_days_lt: 14
+      risk_score_gte: 30
+    action: QUARANTINE
+    classification: REVIEW
+    log_reason: "Sender domain registered less than 14 days ago"
+
+  # ── Tier 5: Human Review Queue (score 40–70) ─────────────────
+  - name: "Moderate Risk - Needs Review"
+    priority: 10
+    conditions:
+      risk_score_gte: 40
+      risk_score_lt: 70
+    action: REVIEW
+    classification: REVIEW
+    log_reason: "Moderate risk score — queued for human review"
+
+  # ── Tier 6: Informational / Cleanup ──────────────────────────
+  - name: "Promotional Content"
+    priority: 20
+    conditions:
+      ai_classification_in:
+        - PROMOTION
+        - SOCIAL
+      risk_score_lt: 40
+    action: ARCHIVE
+    classification: NOT REQUIRED
+    log_reason: "Promotional or social content"
+
+  - name: "Young Domain (14–30 days) - Watch"
+    priority: 25
+    conditions:
+      domain_age_days_lt: 30
+    action: REVIEW
+    classification: REVIEW
+    log_reason: "Sender domain registered less than 30 days ago — monitoring"
+
+  # ── Default ──────────────────────────────────────────────────
+  - name: "Safe Pass-Through"
+    priority: 99
+    conditions: {}
+    action: SAFE
+    classification: INFORMATIONAL
+    log_reason: "No threats detected"
